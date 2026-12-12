@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Merry Christmas · 2026</title>
+<meta name="description" content="一张用 three.js 做的交互式 3D 圣诞贺卡：流星汇成发光的圣诞树，打开礼物、堆雪人、叫醒小狐狸。An interactive 3D Christmas card built with three.js.">
+<meta property="og:title" content="Merry Christmas · 3D 圣诞贺卡">
+<meta property="og:description" content="流星汇成发光的圣诞树，打开礼物、堆雪人、叫醒小狐狸。An interactive 3D Christmas card built with three.js.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://changxvdu-source.github.io/christmas-tree/">
+<meta name="twitter:card" content="summary">
 <meta name="claude:search" content="An interactive 3D Christmas scene: poems about starlight open on a deep night sky, meteors gather into a glowing decorated tree on thick snow under distant mountains. Visitors open a gift to reveal a red rose field, roll snowballs into a dressable snowman, wake a sleeping fox that fetches an apple, and watch a meteor shower. A holiday greeting card in WebGL.">
 <style>
   :root { --gold: #f1d29a; --ink: #f1ece2; }
@@ -48,6 +54,7 @@
     background: #fff6dc; box-shadow: 0 0 12px 4px rgba(255, 210, 130, .9), 0 0 40px 10px rgba(255, 170, 80, .45); opacity: 0; }
   #title.show .pen { animation: pen 3.6s cubic-bezier(.45,.05,.3,1) forwards; }
   @keyframes pen { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  #title .to { margin: 0 0 6px; font-size: clamp(16px, 1.6vw, 22px); letter-spacing: .25em; color: var(--gold); opacity: .9; }
   #title .sub { margin: 4px 0 0; font-size: clamp(13px, 1.25vw, 16px); letter-spacing: .55em; color: #efe5d2;
     opacity: 0; transform: translateY(8px); transition: opacity 2s ease 2.6s, transform 2s ease 2.6s; }
   #title.show .sub { opacity: .8; transform: none; }
@@ -120,6 +127,24 @@
   <button id="replay" class="btn">重播</button>
 </div>
 
+<script>
+// 送给某人：在链接后加 ?to=名字&msg=祝福语，例如 ?to=小美&msg=圣诞快乐
+(function () {
+  var q = new URLSearchParams(location.search);
+  var to = (q.get('to') || '').trim().slice(0, 20);
+  var msg = (q.get('msg') || '').trim().slice(0, 40);
+  var t = document.getElementById('title');
+  if (!t) return;
+  if (to) {
+    var p = document.createElement('p');
+    p.className = 'to kai';
+    p.textContent = 'To ' + to;
+    t.insertBefore(p, t.firstChild);
+    document.title = 'Merry Christmas, ' + to;
+  }
+  if (msg) t.querySelector('.sub').textContent = msg;
+})();
+</script>
 <script src="dist/app.js?v=28"></script>
 </body>
 </html>
