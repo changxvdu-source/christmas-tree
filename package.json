@@ -1,0 +1,14 @@
+{
+  "name": "christmas-tree",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --outfile=dist/app.js --loader:.hdr=binary --loader:.jpg=dataurl --loader:.ttf=dataurl",
+    "watch": "esbuild src/main.js --bundle --format=iife --target=es2020 --outfile=dist/app.js --loader:.hdr=binary --loader:.jpg=dataurl --loader:.ttf=dataurl --watch"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

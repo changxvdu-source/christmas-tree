@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas · 2026</title>
+<meta name="claude:search" content="An interactive 3D Christmas scene: poems about starlight open on a deep night sky, meteors gather into a glowing decorated tree on thick snow under distant mountains. Visitors open a gift to reveal a red rose field, roll snowballs into a dressable snowman, wake a sleeping fox that fetches an apple, and watch a meteor shower. A holiday greeting card in WebGL.">
+<style>
+  :root { --gold: #f1d29a; --ink: #f1ece2; }
+  @property --p { syntax: '<percentage>'; inherits: false; initial-value: -10%; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #02030a; color: var(--ink); }
+  #stage canvas { display: block; }
+  .script { font-family: "Great Vibes", "Segoe Script", "Brush Script MT", cursive; font-weight: 400; }
+  .kai { font-family: "STKaiti", "KaiTi", "楷体", "Songti SC", serif; }
+  .ui { font-family: system-ui, "Microsoft YaHei", sans-serif; }
+
+  #loading { position: fixed; inset: 0; display: grid; place-content: center; background: #02030a;
+    font-size: 34px; color: #b9a37a; transition: opacity 1.5s; z-index: 10; }
+  #loading.hide { opacity: 0; pointer-events: none; }
+
+  /* ---------- 开场诗句 ---------- */
+  .poem { position: fixed; left: 0; right: 0; top: 34%; text-align: center; pointer-events: none; padding: 0 6vw; }
+  .poem .en { margin: 0; font-size: clamp(26px, 3.4vw, 46px); line-height: 1.35; color: #fbf4e6;
+    text-shadow: 0 0 18px rgba(190, 210, 255, .35), 0 0 2px rgba(255,255,255,.4); }
+  .poem .zh { margin: 22px 0 0; font-size: clamp(14px, 1.3vw, 17px); letter-spacing: .3em; line-height: 2; color: #cfd6e6; }
+  .poem .by { margin: 14px 0 0; font-size: clamp(18px, 1.6vw, 22px); color: var(--gold); opacity: .8; }
+  .poem .w { display: inline-block; opacity: 0; filter: blur(10px); transform: translateY(12px);
+    transition: opacity 1.4s ease, filter 1.6s ease, transform 1.8s cubic-bezier(.2,.7,.2,1);
+    transition-delay: calc(var(--i) * 110ms); white-space: pre; }
+  .poem.show .w { opacity: 1; filter: blur(0); transform: none; }
+  .poem.out .w { opacity: 0; filter: blur(8px); transform: translateY(-10px); transition-delay: calc(var(--i) * 25ms); transition-duration: 1.2s; }
+
+  /* ---------- 标题：书写式揭示 + 金色流光 + 光晕 ---------- */
+  #title { position: fixed; left: 0; right: 0; bottom: 5vh; text-align: center; pointer-events: none; opacity: 0; transition: opacity .8s; }
+  #title.show { opacity: 1; }
+  #title h1 { margin: 0; font-size: clamp(58px, 9vw, 120px); line-height: 1.1; padding: 0 .3em;
+    background: linear-gradient(110deg, #b8873a 0%, #f3d79a 22%, #fff8e2 32%, #e9c27a 44%, #b8873a 60%, #f6dea6 78%, #b8873a 100%);
+    background-size: 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 14px rgba(255, 190, 100, .55)) drop-shadow(0 2px 6px rgba(0,0,0,.6));
+    -webkit-mask-image: linear-gradient(90deg, #000 var(--p), transparent calc(var(--p) + 12%));
+            mask-image: linear-gradient(90deg, #000 var(--p), transparent calc(var(--p) + 12%));
+    display: inline-block; position: relative; }
+  #title.show h1 { animation: write 3.6s cubic-bezier(.45,.05,.3,1) forwards, shimmer 6s linear 3.6s infinite; }
+  @keyframes write { to { --p: 110%; } }
+  @keyframes shimmer { from { background-position: 0% 0; } to { background-position: 250% 0; } }
+  #title .tw { display: inline-block; position: relative; }
+  #title .pen { position: absolute; top: 50%; left: 0; width: 10px; height: 10px; margin: -5px; border-radius: 50%;
+    background: #fff6dc; box-shadow: 0 0 12px 4px rgba(255, 210, 130, .9), 0 0 40px 10px rgba(255, 170, 80, .45); opacity: 0; }
+  #title.show .pen { animation: pen 3.6s cubic-bezier(.45,.05,.3,1) forwards; }
+  @keyframes pen { 0% { left: 0; opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  #title .sub { margin: 4px 0 0; font-size: clamp(13px, 1.25vw, 16px); letter-spacing: .55em; color: #efe5d2;
+    opacity: 0; transform: translateY(8px); transition: opacity 2s ease 2.6s, transform 2s ease 2.6s; }
+  #title.show .sub { opacity: .8; transform: none; }
+
+  #gifthint { position: fixed; left: 50%; top: 8vh; transform: translateX(-50%); font-size: 13px; letter-spacing: .3em;
+    color: var(--gold); opacity: 0; transition: opacity 1.2s; pointer-events: none; white-space: nowrap;
+    padding: 8px 18px; border: 1px solid rgba(241,210,154,.35); border-radius: 999px; background: rgba(10,10,20,.35); backdrop-filter: blur(4px); }
+  #gifthint.show { opacity: 1; animation: breathe 2.4s ease-in-out infinite; }
+  @keyframes breathe { 50% { box-shadow: 0 0 24px rgba(241,210,154,.35); } }
+
+  #toast { position: fixed; left: 50%; top: 13vh; transform: translate(-50%, -10px); text-align: center; pointer-events: none;
+    opacity: 0; transition: opacity .6s, transform .6s; text-shadow: 0 0 16px rgba(0,0,0,.8); white-space: nowrap; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  #toast .t { font-size: 34px; color: #fff3da; filter: drop-shadow(0 0 10px rgba(255,190,110,.6)); }
+  #toast small { display: block; font-size: 10px; letter-spacing: .6em; color: var(--gold); margin-bottom: 4px; opacity: .9; font-family: system-ui, sans-serif; }
+  #toast .zh { display: block; font-size: 15px; letter-spacing: .3em; margin-top: 4px; }
+
+  #eggs { position: fixed; left: 22px; top: 12px; font-size: 26px; color: var(--gold); opacity: 0; transition: opacity 1s, transform .3s; transform-origin: left center; }
+  #eggs.show { opacity: .85; }
+  #eggs.pop { transform: scale(1.2); }
+  #hint { position: fixed; left: 22px; bottom: 20px; font-size: 13px; letter-spacing: .25em; color: #d4ccbd;
+    opacity: 0; transition: opacity 1.5s; pointer-events: none; }
+  #hint.show { opacity: .8; }
+
+  .btns { position: fixed; right: 18px; top: 14px; display: flex; gap: 8px; }
+  .btn { background: rgba(8,10,20,.3); border: 1px solid rgba(241,210,154,.3); color: var(--gold); font-size: 11px;
+    letter-spacing: .25em; padding: 7px 13px 7px 15px; border-radius: 999px; cursor: pointer; opacity: .65;
+    transition: opacity .3s, background .3s; backdrop-filter: blur(4px); }
+  .btn:hover { opacity: 1; background: rgba(241,210,154,.1); }
+  .btn.on { opacity: 1; background: rgba(241,210,154,.16); }
+  .btn.hide { display: none; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+
+<div id="loading" class="script">Merry Christmas</div>
+
+<div id="cap1" class="poem">
+  <p class="en script" data-split>Look at the stars! look, look up at the skies!</p>
+  <p class="en script" data-split>O look at all the fire-folk sitting in the air!</p>
+  <p class="zh kai" data-split>看那星辰！看啊，抬头望向天空！<br>看那些端坐在夜空里的火之精灵！</p>
+  <p class="by script" data-split>— Gerard Manley Hopkins</p>
+</div>
+<div id="cap2" class="poem">
+  <p class="en script" data-split>Many a night I saw the Pleiads, rising thro' the mellow shade,</p>
+  <p class="en script" data-split>Glitter like a swarm of fire-flies tangled in a silver braid.</p>
+  <p class="zh kai" data-split>多少个夜晚，我看见昴星团穿过柔和的夜影升起，<br>闪烁如一群萤火虫，缠绕在一束银色的发辫里。</p>
+  <p class="by script" data-split>— Alfred, Lord Tennyson</p>
+</div>
+<div id="cap3" class="poem">
+  <p class="en script" data-split>And I know that I am honored to be</p>
+  <p class="en script" data-split>Witness of so much majesty.</p>
+  <p class="zh kai" data-split>而我知道，我何其有幸，<br>得以见证这样的壮丽。</p>
+  <p class="by script" data-split>— Sara Teasdale</p>
+</div>
+
+<div id="title">
+  <div class="tw"><h1 class="script">Merry Christmas</h1><span class="pen"></span></div>
+  <p class="sub kai">愿你被这个冬天温柔以待</p>
+</div>
+
+<div id="gifthint" class="ui">轻点树下发光的礼物 ✦</div>
+<div id="toast"></div>
+<div id="hint" class="kai"></div>
+
+<div class="btns ui">
+  <button id="skip" class="btn">跳过</button>
+  <button id="music" class="btn">♪ 音乐</button>
+  <button id="replay" class="btn">重播</button>
+</div>
+
+<script src="dist/app.js?v=28"></script>
+</body>
+</html>
